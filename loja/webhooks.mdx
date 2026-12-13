@@ -1,0 +1,65 @@
+---
+title: "Webhooks da loja"
+description: "Receba eventos por HTTPS e confira a assinatura de cada entrega."
+---
+
+Em **Configurações → Integrações → Webhooks**, cadastre uma URL HTTPS pública e selecione os eventos. Guarde o segredo de assinatura do endpoint.
+
+## Requisição recebida
+
+O POST contém `id`, `event`, `createdAt` e `data`. Os cabeçalhos incluem:
+
+| Cabeçalho | Uso |
+| --- | --- |
+| `X-Amethys-Event` | Nome do evento. |
+| `X-Amethys-Delivery` | Identificador estável da entrega, usado para deduplicar novas tentativas. |
+| `X-Amethys-Signature` | `sha256=` seguido do HMAC SHA-256 do corpo bruto com o segredo do endpoint. |
+
+<Warning>Use `X-Amethys-Delivery` para reconhecer repetições. O campo `id` do corpo pode mudar entre tentativas.</Warning>
+
+## Validar a assinatura
+
+No exemplo Node.js, `rawBody` contém os bytes originais recebidos, antes de interpretar o JSON. `req.headers` usa nomes em minúsculas.
+
+```javascript
+import { createHmac, timingSafeEqual } from 'node:crypto'
+
+const received = req.headers['x-amethys-signature']?.replace(/^sha256=/, '')
+const expected = createHmac('sha256', process.env.AMETHYS_WEBHOOK_SECRET)
+  .update(rawBody).digest('hex')
+const valid = typeof received === 'string' && /^[0-9a-f]{64}$/i.test(received)
+  && timingSafeEqual(Buffer.from(expected, 'hex'), Buffer.from(received, 'hex'))
+if (!valid) throw new Error('Assinatura inválida')
+```
+
+<h2 id="eventos-disponiveis">Eventos disponíveis</h2>
+
+- `sale.created`
+- `payment.approved`
+- `refund.created`
+- `chargeback.created`
+- `affiliate.created`
+- `affiliate.conversion`
+- `ticket.created`
+- `ticket.message`
+- `product.approved`
+- `product.created`
+- `product.updated`
+- `product.deleted`
+- `stock.updated`
+- `stock.cleared`
+- `field.deleted`
+- `coupon.created`
+- `coupon.updated`
+- `coupon.deleted`
+- `catalog.created`
+- `catalog.updated`
+- `catalog.deleted`
+
+## Confirmar a entrega
+
+Registre a entrega e responda com HTTP 2xx após aceitá-la com segurança. Em falhas, há até cinco tentativas no total. Evite também repetir a ação de negócio pelo identificador do recurso para não liberar um mesmo pedido duas vezes.
+
+Os históricos ficam nas páginas **WebSocket** e **Webhooks** da seção de integrações da conta.
+
+<Note>A assinatura dos webhooks da Carteira inclui um timestamp e segue [outro formato](/wallet#webhooks).</Note>

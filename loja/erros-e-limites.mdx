@@ -1,0 +1,25 @@
+---
+title: "Erros e limites"
+description: "Interprete as respostas HTTP e controle o ritmo das chamadas."
+---
+
+## Respostas
+
+No sucesso, leia `success` e `data`. Em falhas, confira o status HTTP e os campos `error` e `message` quando presentes.
+
+| HTTP | Como agir |
+| --- | --- |
+| 400 | Revise o JSON, os parâmetros e os tipos. |
+| 401 | Confira se a chave está presente, válida e ativa. |
+| 403 | Confira a permissão da operação. |
+| 404 | Confira o identificador e se o recurso pertence à loja da chave. |
+| 409 | Leia a mensagem de conflito antes de repetir. |
+| 422 | Revise os dados conforme a regra informada. |
+| 429 | Aguarde o prazo indicado antes de tentar novamente. |
+| 5xx ou timeout | Registre a falha e confira o resultado antes de repetir uma escrita. |
+
+## Limite por chave
+
+O limite padrão é de **120 requisições por minuto por API Key** e pode ser personalizado na configuração da chave. Outros limites do serviço também podem se aplicar.
+
+Em HTTP 429, respeite `retry_after` no corpo e `Retry-After` quando disponível. Use espera progressiva com aleatoriedade; não repita uma escrita automaticamente quando não souber se ela foi concluída.

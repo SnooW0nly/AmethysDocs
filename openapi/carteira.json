@@ -1,0 +1,389 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "API da Carteira Amethys",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://api.amethys.lat/api/v1/wallet/v1"
+    }
+  ],
+  "security": [
+    {
+      "ApiKey": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "ApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Api-Key"
+      }
+    }
+  },
+  "paths": {
+    "/payments": {
+      "post": {
+        "summary": "Criar cobrança",
+        "description": "Crie uma cobrança Pix em centavos de real.",
+        "operationId": "criar-cobranca",
+        "responses": {
+          "201": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "description": "Resultado da operação."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetros inválidos."
+          },
+          "401": {
+            "description": "Chave ausente, inválida, expirada ou revogada."
+          },
+          "403": {
+            "description": "Acesso não permitido."
+          },
+          "409": {
+            "description": "Idempotency-Key reutilizada com dados diferentes ou Carteira bloqueada."
+          },
+          "422": {
+            "description": "Dados do pagador, valor total ou limites inválidos."
+          },
+          "429": {
+            "description": "Limite atingido. Respeite retry_after antes de tentar novamente."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "amount_cents": {
+                    "type": "integer",
+                    "example": 2000,
+                    "minimum": 1,
+                    "description": "Valor base em centavos. 2000 = R$ 20,00. O total com taxas precisa estar dentro dos limites da Carteira."
+                  },
+                  "payment_method": {
+                    "type": "string",
+                    "example": "pix",
+                    "enum": [
+                      "pix"
+                    ],
+                    "default": "pix"
+                  },
+                  "payer_name": {
+                    "type": "string",
+                    "example": "Cliente Exemplo",
+                    "minLength": 2,
+                    "maxLength": 120
+                  },
+                  "payer_document": {
+                    "type": "string",
+                    "example": "CPF_OU_CNPJ_VALIDO",
+                    "description": "CPF ou CNPJ válido. Substitua o texto do exemplo antes de executar."
+                  },
+                  "payer_email": {
+                    "type": "string",
+                    "example": "cliente@exemplo.com"
+                  },
+                  "description": {
+                    "type": "string",
+                    "example": "Pedido 123",
+                    "minLength": 1,
+                    "maxLength": 200
+                  }
+                },
+                "required": [
+                  "amount_cents",
+                  "payer_name",
+                  "payer_document",
+                  "description"
+                ]
+              },
+              "example": {
+                "amount_cents": 2000,
+                "payment_method": "pix",
+                "payer_name": "Cliente Exemplo",
+                "payer_document": "CPF_OU_CNPJ_VALIDO",
+                "payer_email": "cliente@exemplo.com",
+                "description": "Pedido 123"
+              }
+            }
+          }
+        },
+        "tags": [
+          "Carteira"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Uma chave por pedido. Reutilize a mesma chave e os mesmos dados após timeout. Dados diferentes retornam 409.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]{8,128}$"
+            },
+            "example": "pedido_12345678"
+          }
+        ]
+      },
+      "get": {
+        "summary": "Listar cobranças",
+        "description": "Consulte as cobranças criadas pela chave atual.",
+        "operationId": "listar-cobrancas",
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "description": "Resultado da operação."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetros inválidos."
+          },
+          "401": {
+            "description": "Chave ausente, inválida, expirada ou revogada."
+          },
+          "403": {
+            "description": "Acesso não permitido."
+          },
+          "429": {
+            "description": "Limite atingido. Respeite retry_after antes de tentar novamente."
+          }
+        },
+        "tags": [
+          "Carteira"
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Quantidade de cobranças, das mais recentes às mais antigas. Esta lista não tem cursor.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          }
+        ]
+      }
+    },
+    "/payments/{id}": {
+      "get": {
+        "summary": "Consultar cobrança",
+        "description": "Consulte o estado e os valores de uma cobrança da chave atual.",
+        "operationId": "consultar-cobranca",
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "description": "Resultado da operação."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetros inválidos."
+          },
+          "401": {
+            "description": "Chave ausente, inválida, expirada ou revogada."
+          },
+          "403": {
+            "description": "Acesso não permitido."
+          },
+          "429": {
+            "description": "Limite atingido. Respeite retry_after antes de tentar novamente."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Identificador do recurso associado à chave.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "tags": [
+          "Carteira"
+        ]
+      }
+    },
+    "/balance": {
+      "get": {
+        "summary": "Consultar saldo",
+        "description": "Consulte os saldos da Carteira em centavos de real.",
+        "operationId": "consultar-saldo",
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "balance_cents": {
+                          "type": "integer",
+                          "description": "Valor em centavos de real."
+                        },
+                        "pending_withdrawal_cents": {
+                          "type": "integer",
+                          "description": "Valor em centavos de real."
+                        },
+                        "med_locked_cents": {
+                          "type": "integer",
+                          "description": "Valor em centavos de real."
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetros inválidos."
+          },
+          "401": {
+            "description": "Chave ausente, inválida, expirada ou revogada."
+          },
+          "403": {
+            "description": "Acesso não permitido."
+          },
+          "429": {
+            "description": "Limite atingido. Respeite retry_after antes de tentar novamente."
+          }
+        },
+        "tags": [
+          "Carteira"
+        ]
+      }
+    },
+    "/events": {
+      "get": {
+        "summary": "Consultar eventos",
+        "description": "Recupere eventos com cursor e retome o processamento.",
+        "operationId": "consultar-eventos",
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "description": "Resultado da operação."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetros inválidos."
+          },
+          "401": {
+            "description": "Chave ausente, inválida, expirada ou revogada."
+          },
+          "403": {
+            "description": "Acesso não permitido."
+          },
+          "429": {
+            "description": "Limite atingido. Respeite retry_after antes de tentar novamente."
+          }
+        },
+        "tags": [
+          "Carteira"
+        ],
+        "parameters": [
+          {
+            "name": "after",
+            "in": "query",
+            "description": "Último ID de evento processado, da mesma chave. Sem cursor, retorna os mais antigos. Até 100 por lote, com data.items e data.next_cursor.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

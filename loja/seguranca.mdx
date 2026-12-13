@@ -1,0 +1,15 @@
+---
+title: "Segurança da integração"
+description: "Proteja as chaves e evite operações ou entregas duplicadas."
+---
+
+- Guarde chaves e segredos em variáveis de ambiente ou em um cofre de segredos no servidor.
+- Use chaves separadas por aplicação e ambiente, com validade e permissões mínimas.
+- Revogue imediatamente as credenciais expostas.
+- Evite registrar cabeçalhos de autenticação, dados de estoque e segredos de assinatura em logs.
+- Use HTTPS, timeout e tratamento de erros.
+- Confira a assinatura dos webhooks sobre o corpo original da requisição.
+- Registre os identificadores de eventos e pagamentos para impedir processamento duplicado.
+- Não repita uma operação destrutiva ou financeira sem conferir o resultado anterior.
+
+As chaves da loja e da Carteira têm escopos distintos. Consulte [autenticação da loja](/loja/autenticacao) e [integração da Carteira](/wallet).

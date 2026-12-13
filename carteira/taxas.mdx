@@ -1,0 +1,50 @@
+---
+title: "Taxas e limites da Carteira"
+description: "Entenda as taxas de recebimento, o total cobrado e os saques."
+---
+
+Os valores abaixo são as condições padrão do produto. Confira as condições vigentes no painel da sua Carteira; taxas globais e condições individuais podem alterar o valor final.
+
+
+
+<span id="taxas" />
+
+## Quanto custa receber?
+
+**Na API da Carteira, o Pix usa White de 3% + R$ 0,50 por padrão.** A Black é uma opção do checkout da loja; escolher Black na loja não muda a taxa das cobranças criadas com API Key.
+
+| Modelo | Taxa de recebimento | Onde se aplica |
+| --- | --- | --- |
+| White | R$ 0,50 + 3% do valor base, arredondados ao centavo. | Padrão do Pix da Carteira, dos links e da API; também é uma opção no checkout da loja. |
+| Black | R$ 0,50 + 5% do valor base, em qualquer valor de Pix. | Checkout da loja com Black selecionada. Exige CPF do comprador e aceita somente Pix. |
+
+Condições individuais configuradas na Carteira podem substituir a taxa padrão White. A Black mantém sua fórmula própria. Escolha o modelo e quem paga em **Pagamentos → Taxa do checkout** na loja; para a API, escolha quem paga na configuração da API Key.
+
+### Exemplo: venda de R$ 20,00 no Pix
+
+| Modelo | Taxa | Se você paga | Se o cliente paga |
+| --- | --- | --- | --- |
+| White padrão | R$ 1,10 | Cliente paga R$ 20,00; você recebe R$ 18,90. | Cliente paga R$ 21,10; você recebe R$ 20,00. |
+| Black (checkout da loja) | R$ 1,50 | Cliente paga R$ 20,00; você recebe R$ 18,50. | Cliente paga R$ 21,50; você recebe R$ 20,00. |
+
+**A taxa é calculada sobre o valor base.** Quando o cliente paga, ela é adicionada a esse valor. Na API, **Minha Carteira** corresponde a `merchant` e **Cliente** a `customer`. A mudança vale só para cobranças futuras.
+
+<span id="limites" />
+
+## Limites por cobrança e por saque
+
+| Operação na Carteira | Mínimo | Máximo |
+| --- | --- | --- |
+| Pix White | R$ 0,20 | R$ 1.000,00 |
+| Pix Black (checkout da loja) | R$ 0,55 | R$ 1.000,00 |
+| Saque Pix | R$ 0,30 | R$ 1.000,00 |
+
+**O limite da cobrança considera o total que o cliente paga, incluindo taxas repassadas.** Exemplo: solicitar R$ 1.000,00 na White com a taxa paga pelo cliente geraria R$ 1.030,50 e seria recusado. Com a taxa paga pela Carteira, ele paga R$ 1.000,00 e você recebe R$ 969,50.
+
+Além da faixa acima, o total precisa cobrir a taxa.
+
+### Saque é uma operação separada
+
+A taxa padrão do saque é **R$ 1,00 por solicitação**, sujeita à condição individual da Carteira. Ela não é a taxa de recebimento de 3% + R$ 0,50. Para sacar R$ 20,00, tenha R$ 21,00 disponíveis: R$ 20,00 para o saque e R$ 1,00 para a taxa.
+
+Solicite pelo painel da Carteira, com chave Pix cadastrada e verificação em duas etapas. Não existe endpoint de saque por API Key. Um link de pagamento também é criado no painel; a cobrança só é emitida quando o comprador inicia o pagamento no link.

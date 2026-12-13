@@ -1,0 +1,9 @@
+---
+title: "Adicionar itens"
+description: "Insere itens únicos que poderão ser entregues após pagamentos confirmados."
+openapi: "openapi/loja.json POST /products/{productId}/stock/{campoId}/items"
+---
+
+Permissão necessária: `stock:edit`.
+
+Aceita um array de strings com até 10.000 itens por requisição. Nunca reutilize um segredo entregue.

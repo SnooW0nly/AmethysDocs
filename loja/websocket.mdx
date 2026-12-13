@@ -1,0 +1,48 @@
+---
+title: "Eventos por WebSocket"
+description: "Acompanhe alterações da loja em tempo real com a permissão events:read."
+---
+
+Conecte seu servidor com uma chave `amk_` que tenha `events:read`. Envie `X-Api-Key` no cabeçalho.
+
+```text
+wss://api.amethys.lat/api/v1/dashboard/store/integrations/ws
+```
+
+## Conectar e confirmar eventos
+
+O exemplo usa o pacote `ws` no Node.js. Implemente o processamento e o registro do evento antes de enviar a confirmação.
+
+```javascript
+import WebSocket from "ws";
+
+const socket = new WebSocket(
+  "wss://api.amethys.lat/api/v1/dashboard/store/integrations/ws",
+  { headers: { "X-Api-Key": process.env.AMETHYS_API_KEY } }
+);
+
+socket.on("message", (raw) => {
+  const event = JSON.parse(raw.toString());
+  if (!event.event_id || event.type === "event.acknowledged") return;
+  // Persista event.event_id para retomar com ?after=<id>.
+  // Processe uma vez pelo event_id e só então confirme.
+  console.log(event.type, event.data);
+  socket.send(JSON.stringify({
+    type: "event.ack", event_id: event.event_id
+  }));
+});
+```
+
+## Mensagens e reconexão
+
+A conexão recebe `connected` e, sem cursor, os 25 eventos mais recentes. Cada evento inclui `event_id`, `type`, `store_id`, `occurred_at` e `data`.
+
+Após processar, envie `{"type":"event.ack","event_id":"ID_DO_EVENTO"}`. A confirmação retorna como `event.acknowledged`.
+
+Salve o último ID processado. Para retomar, conecte com `?after=ID_DO_EVENTO`, usando um evento da mesma loja. Trate repetições pelo `event_id` e reconecte com espera progressiva.
+
+O limite de conexão é de 30 tentativas por minuto por chave. Cada conexão aceita até 30 mensagens do cliente por minuto, incluindo confirmações. Controle o ritmo de envio em integrações com muitos eventos.
+
+O canal recebe eventos; use a API REST para criar ou alterar recursos. A leitura exige uma chave ativa durante toda a conexão.
+
+Consulte o [catálogo de eventos](/loja/webhooks).

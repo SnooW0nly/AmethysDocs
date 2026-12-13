@@ -1,0 +1,1442 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "API de lojas Amethys",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://api.amethys.lat/api/v1/dashboard/store/integrations/public"
+    }
+  ],
+  "security": [
+    {
+      "ApiKey": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "ApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Api-Key"
+      }
+    }
+  },
+  "paths": {
+    "/products": {
+      "get": {
+        "summary": "Listar produtos",
+        "description": "Retorna os produtos pertencentes à loja autenticada.\n\nPermissão exigida: `products:list`.",
+        "operationId": "listar-produtos",
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "description": "Resultado da operação."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetros inválidos."
+          },
+          "401": {
+            "description": "Chave ausente, inválida, expirada ou revogada."
+          },
+          "403": {
+            "description": "Acesso não permitido."
+          },
+          "429": {
+            "description": "Limite atingido. Respeite retry_after antes de tentar novamente."
+          }
+        },
+        "tags": [
+          "Produtos"
+        ]
+      },
+      "post": {
+        "summary": "Criar produto",
+        "description": "Cria um produto inicialmente não publicado para revisão segura no painel.\n\nPermissão exigida: `products:create`.\n\nname é obrigatório. O produto nasce com visible: false.",
+        "operationId": "criar-produto",
+        "responses": {
+          "201": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "description": "Resultado da operação."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetros inválidos."
+          },
+          "401": {
+            "description": "Chave ausente, inválida, expirada ou revogada."
+          },
+          "403": {
+            "description": "Acesso não permitido."
+          },
+          "429": {
+            "description": "Limite atingido. Respeite retry_after antes de tentar novamente."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "example": "Produto digital",
+                    "maxLength": 120,
+                    "minLength": 1
+                  },
+                  "description": {
+                    "type": "string",
+                    "example": "Descrição completa"
+                  },
+                  "banner": {
+                    "type": "string",
+                    "example": "https://exemplo.com/banner.png"
+                  },
+                  "hex_color": {
+                    "type": "string",
+                    "example": "#8B5CF6"
+                  },
+                  "delivery_type": {
+                    "type": "string",
+                    "example": "stock"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              },
+              "example": {
+                "name": "Produto digital",
+                "description": "Descrição completa",
+                "banner": "https://exemplo.com/banner.png",
+                "hex_color": "#8B5CF6",
+                "delivery_type": "stock"
+              }
+            }
+          }
+        },
+        "tags": [
+          "Produtos"
+        ]
+      }
+    },
+    "/products/{productId}": {
+      "patch": {
+        "summary": "Editar produto",
+        "description": "Altera somente os campos informados de um produto da loja.\n\nPermissão exigida: `products:edit`.",
+        "operationId": "editar-produto",
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "description": "Resultado da operação."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetros inválidos."
+          },
+          "401": {
+            "description": "Chave ausente, inválida, expirada ou revogada."
+          },
+          "403": {
+            "description": "Acesso não permitido."
+          },
+          "429": {
+            "description": "Limite atingido. Respeite retry_after antes de tentar novamente."
+          }
+        },
+        "parameters": [
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "description": "Identificador do recurso associado à chave.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "example": "Novo nome",
+                    "maxLength": 120,
+                    "minLength": 1
+                  },
+                  "description": {
+                    "type": "string",
+                    "example": "Nova descrição"
+                  },
+                  "banner": {
+                    "type": "string",
+                    "example": "https://exemplo.com/banner.png"
+                  },
+                  "hex_color": {
+                    "type": "string",
+                    "example": "#7C3AED"
+                  },
+                  "delivery_type": {
+                    "type": "string",
+                    "example": "stock"
+                  },
+                  "visible": {
+                    "type": "boolean",
+                    "example": true
+                  }
+                }
+              },
+              "example": {
+                "name": "Novo nome",
+                "description": "Nova descrição",
+                "banner": "https://exemplo.com/banner.png",
+                "hex_color": "#7C3AED",
+                "delivery_type": "stock",
+                "visible": true
+              }
+            }
+          }
+        },
+        "tags": [
+          "Produtos"
+        ]
+      },
+      "delete": {
+        "summary": "Excluir produto",
+        "description": "Remove permanentemente um produto pertencente à loja.\n\nPermissão exigida: `products:delete`.\n\nOperação destrutiva. Confirme o identificador antes de executar.",
+        "operationId": "excluir-produto",
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "description": "Resultado da operação."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetros inválidos."
+          },
+          "401": {
+            "description": "Chave ausente, inválida, expirada ou revogada."
+          },
+          "403": {
+            "description": "Acesso não permitido."
+          },
+          "429": {
+            "description": "Limite atingido. Respeite retry_after antes de tentar novamente."
+          }
+        },
+        "parameters": [
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "description": "Identificador do recurso associado à chave.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "tags": [
+          "Produtos"
+        ]
+      }
+    },
+    "/products/{productId}/coupons": {
+      "get": {
+        "summary": "Listar cupons",
+        "description": "Lista os cupons cadastrados no produto informado.\n\nPermissão exigida: `coupons:list`.",
+        "operationId": "listar-cupons",
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "description": "Resultado da operação."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetros inválidos."
+          },
+          "401": {
+            "description": "Chave ausente, inválida, expirada ou revogada."
+          },
+          "403": {
+            "description": "Acesso não permitido."
+          },
+          "429": {
+            "description": "Limite atingido. Respeite retry_after antes de tentar novamente."
+          }
+        },
+        "parameters": [
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "description": "Identificador do recurso associado à chave.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "tags": [
+          "Cupons"
+        ]
+      },
+      "post": {
+        "summary": "Criar cupom",
+        "description": "Adiciona um novo cupom ao produto.\n\nPermissão exigida: `coupons:create`.\n\nname é obrigatório. percent e duration_days são validados pelo servidor.",
+        "operationId": "criar-cupom",
+        "responses": {
+          "201": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "description": "Resultado da operação."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetros inválidos."
+          },
+          "401": {
+            "description": "Chave ausente, inválida, expirada ou revogada."
+          },
+          "403": {
+            "description": "Acesso não permitido."
+          },
+          "429": {
+            "description": "Limite atingido. Respeite retry_after antes de tentar novamente."
+          }
+        },
+        "parameters": [
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "description": "Identificador do recurso associado à chave.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "example": "LANCAMENTO20",
+                    "maxLength": 120,
+                    "minLength": 1
+                  },
+                  "percent": {
+                    "type": "number",
+                    "example": 20
+                  },
+                  "duration_days": {
+                    "type": "integer",
+                    "example": 7,
+                    "minimum": 1,
+                    "maximum": 3650,
+                    "nullable": true
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              },
+              "example": {
+                "name": "LANCAMENTO20",
+                "percent": 20,
+                "duration_days": 7
+              }
+            }
+          }
+        },
+        "tags": [
+          "Cupons"
+        ]
+      }
+    },
+    "/products/{productId}/coupons/{couponId}": {
+      "patch": {
+        "summary": "Editar cupom",
+        "description": "Atualiza nome, percentual, validade ou estado do cupom.\n\nPermissão exigida: `coupons:edit`.",
+        "operationId": "editar-cupom",
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "description": "Resultado da operação."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetros inválidos."
+          },
+          "401": {
+            "description": "Chave ausente, inválida, expirada ou revogada."
+          },
+          "403": {
+            "description": "Acesso não permitido."
+          },
+          "429": {
+            "description": "Limite atingido. Respeite retry_after antes de tentar novamente."
+          }
+        },
+        "parameters": [
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "description": "Identificador do recurso associado à chave.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "couponId",
+            "in": "path",
+            "required": true,
+            "description": "Identificador do recurso associado à chave.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "example": "LANCAMENTO15",
+                    "maxLength": 120,
+                    "minLength": 1
+                  },
+                  "percent": {
+                    "type": "number",
+                    "example": 15
+                  },
+                  "duration_days": {
+                    "type": "integer",
+                    "example": 14,
+                    "minimum": 1,
+                    "maximum": 3650,
+                    "nullable": true
+                  },
+                  "active": {
+                    "type": "boolean",
+                    "example": true
+                  }
+                }
+              },
+              "example": {
+                "name": "LANCAMENTO15",
+                "percent": 15,
+                "duration_days": 14,
+                "active": true
+              }
+            }
+          }
+        },
+        "tags": [
+          "Cupons"
+        ]
+      },
+      "delete": {
+        "summary": "Excluir cupom",
+        "description": "Remove o cupom indicado do produto.\n\nPermissão exigida: `coupons:delete`.",
+        "operationId": "excluir-cupom",
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "description": "Resultado da operação."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetros inválidos."
+          },
+          "401": {
+            "description": "Chave ausente, inválida, expirada ou revogada."
+          },
+          "403": {
+            "description": "Acesso não permitido."
+          },
+          "429": {
+            "description": "Limite atingido. Respeite retry_after antes de tentar novamente."
+          }
+        },
+        "parameters": [
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "description": "Identificador do recurso associado à chave.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "couponId",
+            "in": "path",
+            "required": true,
+            "description": "Identificador do recurso associado à chave.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "tags": [
+          "Cupons"
+        ]
+      }
+    },
+    "/products/{productId}/stock": {
+      "get": {
+        "summary": "Listar opções de estoque",
+        "description": "Retorna as opções e a disponibilidade do produto.\n\nPermissão exigida: `stock:list`.",
+        "operationId": "listar-opcoes-de-estoque",
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "description": "Resultado da operação."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetros inválidos."
+          },
+          "401": {
+            "description": "Chave ausente, inválida, expirada ou revogada."
+          },
+          "403": {
+            "description": "Acesso não permitido."
+          },
+          "429": {
+            "description": "Limite atingido. Respeite retry_after antes de tentar novamente."
+          }
+        },
+        "parameters": [
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "description": "Identificador do recurso associado à chave.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "tags": [
+          "Estoque e opções"
+        ]
+      },
+      "post": {
+        "summary": "Criar opção",
+        "description": "Cria uma opção de preço e entrega no produto.\n\nPermissão exigida: `stock:create`.",
+        "operationId": "criar-opcao",
+        "responses": {
+          "201": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "description": "Resultado da operação."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetros inválidos."
+          },
+          "401": {
+            "description": "Chave ausente, inválida, expirada ou revogada."
+          },
+          "403": {
+            "description": "Acesso não permitido."
+          },
+          "429": {
+            "description": "Limite atingido. Respeite retry_after antes de tentar novamente."
+          }
+        },
+        "parameters": [
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "description": "Identificador do recurso associado à chave.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "example": "Licença mensal",
+                    "maxLength": 120,
+                    "minLength": 1
+                  },
+                  "price": {
+                    "type": "number",
+                    "example": 49.9,
+                    "description": "Preço em reais (49.9 = R$ 49,90), diferente dos valores em centavos da API da Carteira."
+                  },
+                  "emoji": {
+                    "type": "string",
+                    "example": "💜"
+                  },
+                  "pre_description": {
+                    "type": "string",
+                    "example": "Acesso por 30 dias"
+                  },
+                  "description": {
+                    "type": "string",
+                    "example": "Detalhes completos"
+                  },
+                  "instructions": {
+                    "type": "string",
+                    "example": "Siga as instruções enviadas por e-mail"
+                  }
+                },
+                "required": [
+                  "name",
+                  "price"
+                ]
+              },
+              "example": {
+                "name": "Licença mensal",
+                "price": 49.9,
+                "emoji": "💜",
+                "pre_description": "Acesso por 30 dias",
+                "description": "Detalhes completos",
+                "instructions": "Siga as instruções enviadas por e-mail"
+              }
+            }
+          }
+        },
+        "tags": [
+          "Estoque e opções"
+        ]
+      }
+    },
+    "/products/{productId}/stock/{campoId}": {
+      "patch": {
+        "summary": "Editar opção",
+        "description": "Atualiza os dados comerciais ou de entrega de uma opção.\n\nPermissão exigida: `stock:edit`.",
+        "operationId": "editar-opcao",
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "description": "Resultado da operação."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetros inválidos."
+          },
+          "401": {
+            "description": "Chave ausente, inválida, expirada ou revogada."
+          },
+          "403": {
+            "description": "Acesso não permitido."
+          },
+          "429": {
+            "description": "Limite atingido. Respeite retry_after antes de tentar novamente."
+          }
+        },
+        "parameters": [
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "description": "Identificador do recurso associado à chave.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "campoId",
+            "in": "path",
+            "required": true,
+            "description": "Identificador do recurso associado à chave.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "example": "Licença anual",
+                    "maxLength": 120,
+                    "minLength": 1
+                  },
+                  "price": {
+                    "type": "number",
+                    "example": 399.9,
+                    "description": "Preço em reais (49.9 = R$ 49,90), diferente dos valores em centavos da API da Carteira."
+                  },
+                  "instructions": {
+                    "type": "string",
+                    "example": "Ative sua licença no portal"
+                  }
+                }
+              },
+              "example": {
+                "name": "Licença anual",
+                "price": 399.9,
+                "instructions": "Ative sua licença no portal"
+              }
+            }
+          }
+        },
+        "tags": [
+          "Estoque e opções"
+        ]
+      },
+      "delete": {
+        "summary": "Excluir opção",
+        "description": "Remove uma opção e sua configuração de estoque.\n\nPermissão exigida: `stock:delete`.",
+        "operationId": "excluir-opcao",
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "description": "Resultado da operação."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetros inválidos."
+          },
+          "401": {
+            "description": "Chave ausente, inválida, expirada ou revogada."
+          },
+          "403": {
+            "description": "Acesso não permitido."
+          },
+          "429": {
+            "description": "Limite atingido. Respeite retry_after antes de tentar novamente."
+          }
+        },
+        "parameters": [
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "description": "Identificador do recurso associado à chave.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "campoId",
+            "in": "path",
+            "required": true,
+            "description": "Identificador do recurso associado à chave.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "tags": [
+          "Estoque e opções"
+        ]
+      }
+    },
+    "/products/{productId}/stock/{campoId}/items": {
+      "post": {
+        "summary": "Adicionar itens",
+        "description": "Insere itens únicos que poderão ser entregues após pagamentos confirmados.\n\nPermissão exigida: `stock:edit`.\n\nAceita um array de strings com até 10.000 itens por requisição. Nunca reutilize um segredo entregue.",
+        "operationId": "adicionar-itens",
+        "responses": {
+          "201": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "description": "Resultado da operação."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetros inválidos."
+          },
+          "401": {
+            "description": "Chave ausente, inválida, expirada ou revogada."
+          },
+          "403": {
+            "description": "Acesso não permitido."
+          },
+          "429": {
+            "description": "Limite atingido. Respeite retry_after antes de tentar novamente."
+          }
+        },
+        "parameters": [
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "description": "Identificador do recurso associado à chave.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "campoId",
+            "in": "path",
+            "required": true,
+            "description": "Identificador do recurso associado à chave.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "example": [
+                      "CHAVE-UNICA-001",
+                      "CHAVE-UNICA-002"
+                    ],
+                    "maxItems": 10000
+                  }
+                },
+                "required": [
+                  "items"
+                ]
+              },
+              "example": {
+                "items": [
+                  "CHAVE-UNICA-001",
+                  "CHAVE-UNICA-002"
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Estoque e opções"
+        ]
+      },
+      "delete": {
+        "summary": "Limpar itens disponíveis",
+        "description": "Remove todos os itens ainda disponíveis daquela opção.\n\nPermissão exigida: `stock:edit`.\n\nAção destrutiva. Itens já entregues permanecem registrados conforme as regras da plataforma.",
+        "operationId": "limpar-itens-disponiveis",
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "description": "Resultado da operação."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetros inválidos."
+          },
+          "401": {
+            "description": "Chave ausente, inválida, expirada ou revogada."
+          },
+          "403": {
+            "description": "Acesso não permitido."
+          },
+          "429": {
+            "description": "Limite atingido. Respeite retry_after antes de tentar novamente."
+          }
+        },
+        "parameters": [
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "description": "Identificador do recurso associado à chave.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "campoId",
+            "in": "path",
+            "required": true,
+            "description": "Identificador do recurso associado à chave.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "tags": [
+          "Estoque e opções"
+        ]
+      }
+    },
+    "/catalogs": {
+      "get": {
+        "summary": "Listar catálogos",
+        "description": "Retorna os catálogos da loja autenticada.\n\nPermissão exigida: `catalogs:list`.",
+        "operationId": "listar-catalogos",
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "description": "Resultado da operação."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetros inválidos."
+          },
+          "401": {
+            "description": "Chave ausente, inválida, expirada ou revogada."
+          },
+          "403": {
+            "description": "Acesso não permitido."
+          },
+          "429": {
+            "description": "Limite atingido. Respeite retry_after antes de tentar novamente."
+          }
+        },
+        "tags": [
+          "Catálogos"
+        ]
+      },
+      "post": {
+        "summary": "Criar catálogo",
+        "description": "Cria uma coleção e opcionalmente associa produtos.\n\nPermissão exigida: `catalogs:create`.",
+        "operationId": "criar-catalogo",
+        "responses": {
+          "201": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "description": "Resultado da operação."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetros inválidos."
+          },
+          "401": {
+            "description": "Chave ausente, inválida, expirada ou revogada."
+          },
+          "403": {
+            "description": "Acesso não permitido."
+          },
+          "429": {
+            "description": "Limite atingido. Respeite retry_after antes de tentar novamente."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "example": "Mais vendidos",
+                    "maxLength": 120,
+                    "minLength": 1
+                  },
+                  "description": {
+                    "type": "string",
+                    "example": "Produtos em destaque"
+                  },
+                  "icon": {
+                    "type": "string",
+                    "example": "Sparkles"
+                  },
+                  "product_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "example": [
+                      "produto_1",
+                      "produto_2"
+                    ]
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              },
+              "example": {
+                "name": "Mais vendidos",
+                "description": "Produtos em destaque",
+                "icon": "Sparkles",
+                "product_ids": [
+                  "produto_1",
+                  "produto_2"
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Catálogos"
+        ]
+      }
+    },
+    "/catalogs/{id}": {
+      "patch": {
+        "summary": "Editar catálogo",
+        "description": "Atualiza dados, ordem e produtos associados.\n\nPermissão exigida: `catalogs:edit`.",
+        "operationId": "editar-catalogo",
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "description": "Resultado da operação."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetros inválidos."
+          },
+          "401": {
+            "description": "Chave ausente, inválida, expirada ou revogada."
+          },
+          "403": {
+            "description": "Acesso não permitido."
+          },
+          "429": {
+            "description": "Limite atingido. Respeite retry_after antes de tentar novamente."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Identificador do recurso associado à chave.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "example": "Destaques",
+                    "maxLength": 120,
+                    "minLength": 1
+                  },
+                  "description": {
+                    "type": "string",
+                    "example": "Seleção principal"
+                  },
+                  "icon": {
+                    "type": "string",
+                    "example": "Star"
+                  },
+                  "product_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "example": [
+                      "produto_1"
+                    ]
+                  },
+                  "order": {
+                    "type": "integer",
+                    "example": 1,
+                    "minimum": 0
+                  }
+                }
+              },
+              "example": {
+                "name": "Destaques",
+                "description": "Seleção principal",
+                "icon": "Star",
+                "product_ids": [
+                  "produto_1"
+                ],
+                "order": 1
+              }
+            }
+          }
+        },
+        "tags": [
+          "Catálogos"
+        ]
+      },
+      "delete": {
+        "summary": "Excluir catálogo",
+        "description": "Remove o catálogo sem excluir os produtos associados.\n\nPermissão exigida: `catalogs:delete`.",
+        "operationId": "excluir-catalogo",
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "description": "Resultado da operação."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetros inválidos."
+          },
+          "401": {
+            "description": "Chave ausente, inválida, expirada ou revogada."
+          },
+          "403": {
+            "description": "Acesso não permitido."
+          },
+          "429": {
+            "description": "Limite atingido. Respeite retry_after antes de tentar novamente."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Identificador do recurso associado à chave.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "tags": [
+          "Catálogos"
+        ]
+      }
+    }
+  }
+}

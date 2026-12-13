@@ -1,0 +1,9 @@
+---
+title: "Criar cupom"
+description: "Adiciona um novo cupom ao produto."
+openapi: "openapi/loja.json POST /products/{productId}/coupons"
+---
+
+Permissão necessária: `coupons:create`.
+
+name é obrigatório. percent e duration_days são validados pelo servidor.

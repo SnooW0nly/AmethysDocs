@@ -1,0 +1,193 @@
+---
+title: "API da Carteira"
+description: "Crie cobranças Pix e acompanhe pagamentos, taxas, WebSocket e webhooks."
+---
+
+A API da Carteira permite criar cobranças **Pix**, consultar o saldo e acompanhar pagamentos. Use uma chave `wlk_`, separada da chave da loja.
+
+[Gerenciar API Keys](https://app.amethys.lat/dashboard/wallet/api)
+
+
+<span id="taxas" />
+
+<span id="limites" />
+
+Consulte as [taxas, limites e saques](/carteira/taxas).
+
+<span id="autenticacao" />
+
+## 1. Prepare sua integração
+
+- Crie uma chave em [API Carteira](https://app.amethys.lat/dashboard/wallet/api), escolha quem paga a taxa e confirme a verificação em duas etapas.
+- Guarde a chave `wlk_…` no servidor. Ela aparece completa uma única vez. Envie-a no cabeçalho `X-Api-Key`.
+
+**Endereço base:** `https://api.amethys.lat/api/v1/wallet/v1`. Os caminhos desta página, como `/payments`, são relativos a esse endereço.
+
+Os recebimentos ficam disponíveis no saldo da Carteira Amethys.
+
+Uma chave só consulta suas próprias cobranças e eventos. Revogar a chave bloqueia novas chamadas e encerra suas conexões WebSocket em até 30 segundos. Nunca coloque a chave em URLs ou no código enviado ao navegador.
+
+<span id="cobrancas" />
+
+## 2. Crie uma cobrança
+
+Use `POST /payments`. Os valores são **inteiros em centavos de real**: `2000` significa R$ 20,00. Não envie `20.00` para representar R$ 20,00.
+
+| Campo JSON | Como preencher |
+| --- | --- |
+| amount_cents | Obrigatório. Valor base em centavos, antes da taxa repassada ao cliente. |
+| payment_method | `pix`. Se omitido, usa Pix. Outros métodos não estão disponíveis nesta API. |
+| payer_name | Obrigatório na API. Nome do pagador, de 2 a 120 caracteres. |
+| payer_document | Obrigatório na API. CPF ou CNPJ válido; pontuação é removida na validação. |
+| payer_email | E-mail do pagador, opcional para Pix. |
+| description | Obrigatório. Descrição de 1 a 200 caracteres. |
+
+Exemplo de Pix de R$ 20,00. Substitua a chave, o documento e os dados do pagador antes de executar:
+
+```bash
+curl -X POST https://api.amethys.lat/api/v1/wallet/v1/payments \
+  -H 'X-Api-Key: wlk_SUA_CHAVE' \
+  -H 'Idempotency-Key: pedido_12345678' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "amount_cents": 2000,
+    "payment_method": "pix",
+    "payer_name": "Cliente Exemplo",
+    "payer_document": "CPF_OU_CNPJ_VALIDO",
+    "payer_email": "cliente@exemplo.com",
+    "description": "Pedido 123"
+  }'
+```
+
+**Evite cobrar duas vezes:** use uma `Idempotency-Key` por pedido, com 8 a 128 caracteres (letras, números, hífen ou sublinhado). Se a requisição perder a resposta, repita com a mesma chave e o mesmo corpo. A API devolve a cobrança existente. Reutilizar a chave com dados diferentes retorna HTTP 409.
+
+Quem paga a taxa é definido na configuração da API Key. Não envie `fee_payer` para tentar mudar essa configuração em `POST /payments`. A preferência White/Black do checkout da loja também não é um campo dessa requisição.
+
+### O que fazer com a resposta
+
+A resposta usa o envelope `{"success":true,"data":{…}}`. Leia os campos dentro de `data`:
+
+| Campo | Significado |
+| --- | --- |
+| id | Identificador da cobrança Amethys. Salve-o junto ao pedido. |
+| payment_method | Método de pagamento da cobrança (`pix`). |
+| amount_cents | Total que o cliente deve pagar, já incluindo a taxa se ela for repassada. |
+| fee_cents / net_cents | Taxa da operação e recebimento líquido, em centavos. |
+| status | pending, completed ou failed. Veja quando entregar na próxima seção. |
+| copy_paste | Código Pix para copiar e colar. Campos sem valor podem vir null. |
+| qr_code | Imagem ou endereço do QR Code, quando disponível. |
+
+Confira `amount_cents` na resposta antes de mostrar o total ao cliente. Os valores ficam gravados na cobrança: mudanças posteriores de taxa não recalculam uma cobrança já emitida.
+
+<span id="consultas" />
+
+## 3. Consulte o pagamento e entregue uma vez
+
+| Estado | O que significa e o que fazer |
+| --- | --- |
+| pending | Pagamento ainda não concluído. Aguarde a confirmação; não entregue como pago. |
+| completed | Pagamento confirmado e contabilizado. Libere a entrega se o pedido ainda não tiver sido entregue. |
+| failed | Cobrança registrada como falha. Não entregue como paga. |
+
+Para Pix, aguarde o status `completed` antes de entregar o pedido.
+
+| Endpoint GET | Retorno |
+| --- | --- |
+| /payments/:id | Estado e valores da cobrança criada pela própria chave. |
+| /payments?limit=25 | Cobranças da chave em data.items, da mais recente para a mais antiga. limit aceita até 100; não há cursor nessa lista. |
+| /balance | Saldo da Carteira: balance_cents, pending_withdrawal_cents e med_locked_cents. Todos em centavos. |
+
+Você pode consultar periodicamente, receber por WebSocket ou configurar webhook. Os três caminhos podem informar o mesmo pagamento: registre a entrega pelo ID da cobrança para não entregar duas vezes.
+
+<span id="polling" />
+
+## Consulta periódica e recuperação de eventos
+
+Para um pedido, consulte `GET /payments/:id`. Para recuperar vários eventos, use `GET /events?after=EVENT_ID`. Sem `after`, a consulta começa nos eventos mais antigos da chave.
+
+```bash
+curl https://api.amethys.lat/api/v1/wallet/v1/payments/ID_DA_COBRANCA \
+  -H 'X-Api-Key: wlk_SUA_CHAVE'
+
+curl 'https://api.amethys.lat/api/v1/wallet/v1/events?after=ULTIMO_EVENT_ID' \
+  -H 'X-Api-Key: wlk_SUA_CHAVE'
+```
+
+A resposta traz `data.items` (até 100 eventos) e `data.next_cursor`. Cada evento tem `id`, `type`, `created_at` e `data`. Salve o cursor após processar o lote e envie-o como `after` na próxima consulta. Use um ID de evento dessa mesma chave; ID de cobrança não é cursor.
+
+Aguarde alguns segundos entre consultas. Se o lote vier cheio, continue com o cursor para buscar os seguintes. Ignore repetições pelo ID do evento e preserve também a trava de entrega por cobrança.
+
+<span id="websocket" />
+
+## Receber eventos por WebSocket
+
+Conecte seu servidor ao endereço abaixo com `X-Api-Key`. As mensagens usam `event_id` para o identificador do evento; o restante inclui `type`, `created_at` e `data`.
+
+```javascript
+import WebSocket from 'ws'
+
+const ws = new WebSocket('wss://api.amethys.lat/api/v1/wallet/v1/ws', {
+  headers: { 'X-Api-Key': process.env.WALLET_API_KEY }
+})
+ws.on('message', raw => {
+  const event = JSON.parse(raw.toString())
+  if (event.event_id) {
+    // Processe uma vez pelo event_id e salve o cursor.
+    console.log(event.type, event.data)
+  }
+})
+```
+
+Sem cursor, a conexão acompanha os eventos novos. Para reconectar e recuperar eventos perdidos, passe o último ID processado em `?after=EVENT_ID`. A reconexão e a persistência do cursor precisam ser implementadas no seu servidor; o exemplo mostra apenas a conexão e a leitura.
+
+<span id="webhooks" />
+
+## Receber eventos por webhook
+
+- Configure uma URL HTTPS pública na API Key.
+- Guarde o segredo `whsec_…` exibido na criação ou rotação.
+- Valide assinatura e horário antes de confiar no evento.
+- Registre o evento de forma persistente e responda HTTP 2xx. Use o ID para ignorar duplicatas.
+
+O POST traz `id`, `type`, `created_at` e `data`. Os tipos são `payment.created`, `payment.completed` e `payment.failed`. O payload não inclui os dados pessoais do pagador nem dados do cartão.
+
+Os cabeçalhos são `X-Amethys-Event`, `X-Amethys-Delivery` (ID do evento), `X-Amethys-Timestamp` (Unix em segundos) e `X-Amethys-Signature`. A assinatura é `sha256=HMAC-SHA256(segredo, timestamp + "." + corpoBruto)`.
+
+Exemplo de validação em Node.js. `rawBody` deve conter os bytes originais da requisição, antes de converter JSON; `req.headers` usa os nomes em minúsculas:
+
+```javascript
+import { createHmac, timingSafeEqual } from 'node:crypto'
+
+const timestamp = req.headers['x-amethys-timestamp']
+const received = req.headers['x-amethys-signature']?.replace(/^sha256=/, '')
+const expected = createHmac('sha256', process.env.WALLET_WEBHOOK_SECRET)
+  .update(timestamp + '.' + rawBody).digest('hex')
+const timestampSeconds = Number(timestamp)
+const valid = typeof timestamp === 'string' && /^\d+$/.test(timestamp)
+  && Number.isSafeInteger(timestampSeconds)
+  && Math.abs(Date.now() / 1000 - timestampSeconds) <= 300
+  && typeof received === 'string' && /^[0-9a-f]{64}$/.test(received)
+  && timingSafeEqual(Buffer.from(expected, 'hex'), Buffer.from(received, 'hex'))
+if (!valid) throw new Error('Assinatura inválida ou evento fora do prazo')
+// Depois de validar, registre o id do evento com unicidade antes de executar a entrega.
+```
+
+O mesmo evento pode ser enviado mais de uma vez. Falhas de entrega são tentadas novamente, até cinco tentativas no total. Se sua integração ficar indisponível, use `GET /events` para recuperar os eventos.
+
+<span id="erros" />
+
+## Erros e limites de requisição
+
+| HTTP | Como agir |
+| --- | --- |
+| 400 | Confira o JSON, o método, o cursor e a Idempotency-Key. |
+| 401 / 403 | Confira a chave, se foi revogada e se a Carteira está disponível. |
+| 404 | Confira o ID e se a cobrança pertence à API Key usada. |
+| 409 | Pode ser conflito de idempotência ou Carteira bloqueada. Leia a mensagem antes de repetir. |
+| 422 | Revise os dados do pagador, o valor total com taxa e os limites do método. |
+| 429 | Limite de chamadas atingido. Aguarde retry_after segundos antes de tentar novamente. |
+| 5xx ou timeout | Não trate como pagamento aprovado nem troque a Idempotency-Key para repetir uma criação. Consulte a cobrança e retome o mesmo pedido para evitar duplicação. |
+
+Limites padrão por chave: **120 requisições HTTP por minuto**, **10 criações de cobrança em 10 minutos** e **30 conexões WebSocket por minuto**. A chave pode ter limites individuais; confira sua configuração.
+
+Na primeira infração, a chave fica limitada até o fim da janela. Uma segunda infração distinta em até uma hora limita todas as chaves da mesma Carteira por 15 minutos. Respeite `retry_after`; repetir imediatamente não remove o bloqueio.

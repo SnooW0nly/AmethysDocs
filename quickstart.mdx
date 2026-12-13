@@ -1,47 +1,39 @@
 ---
-title: "Quickstart"
-description: "Begin with a guide on the fastest path to a successful outcome"
+title: "Primeiros passos"
+description: "Faça sua primeira consulta à API da loja."
 ---
 
-Describe how someone begins using your product. What is the first thing they need to do? Are there any prerequisites?
-
-A quickstart should take someone from zero to using your product. They'll get a quick win and a sense of what they can accomplish.
-
-## Prerequisites
-
-Before you begin, you must have:
-
-- Requirement one (for example, Node.js 18+, a free account, an API key)
-- Requirement two (for example, a compatible device, a compatible browser, a compatible operating system)
-
-## Get started
-
 <Steps>
-  <Step title="Install">
-    Describe how to install your product or sign up.
-
-    ```bash inline
-    npm install your-package
-    ```
-  </Step>
-  <Step title="Configure">
-    Describe any setup or configuration needed before first use.
-
-    ```bash inline
-    your-cli init
-    ```
-  </Step>
-  <Step title="Run it">
-    Show the first thing a user does to see it working.
-
-    ```bash inline
-    your-cli start
-    ```
-  </Step>
+<Step title="Crie uma chave da loja">
+No painel, selecione sua loja e abra **Configurações → Integrações → API Keys**. Crie uma chave com a permissão `products:list`. Copie o valor completo e guarde-o no seu servidor; ele é exibido uma única vez.
+</Step>
+<Step title="Consulte seus produtos">
+```bash cURL
+curl 'https://api.amethys.lat/api/v1/dashboard/store/integrations/public/products' \
+  -H 'X-Api-Key: amk_SUA_CHAVE' \
+  -H 'Accept: application/json'
+```
+</Step>
+<Step title="Confira a resposta">
+Uma resposta de sucesso contém `success: true` e os produtos em `data`. Uma loja sem produtos retorna uma lista vazia. Confira o status HTTP antes de usar o resultado.
+</Step>
 </Steps>
 
-<Check>
-  Give people a way to get help. This could be a link to a support page, a chat with a customer support agent, or a forum for your product.
+<Note>A chave identifica a loja. Não é necessário enviar `X-Store-Id`.</Note>
 
-  Example: Need help? Reach out to us at [support@yourcompany.com](mailto:support@yourcompany.com).
-</Check>
+## Exemplo no servidor com JavaScript
+
+```javascript
+const response = await fetch(
+  'https://api.amethys.lat/api/v1/dashboard/store/integrations/public/products',
+  {
+    headers: { 'X-Api-Key': process.env.AMETHYS_API_KEY },
+    signal: AbortSignal.timeout(15000)
+  }
+);
+const payload = await response.json();
+if (!response.ok) throw new Error(payload.message ?? payload.error ?? 'Falha na consulta');
+console.log(payload.data);
+```
+
+Continue em [autenticação e permissões](/loja/autenticacao) ou consulte a [referência de produtos](/loja/produtos/listar-produtos).

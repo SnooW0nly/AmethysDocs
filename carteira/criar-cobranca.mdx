@@ -1,0 +1,11 @@
+---
+title: "Criar cobrança"
+description: "Crie uma cobrança Pix em centavos de real."
+openapi: "openapi/carteira.json POST /payments"
+---
+
+Leia o [guia da Carteira](/wallet) para autenticação, interpretação dos estados e confirmação de pagamentos.
+
+<Warning>Esta operação cria uma cobrança real. Use uma chave própria para testes e confirme valor e dados antes de executar. Uma cobrança Pix só deve ser tratada como paga quando atingir `completed`.</Warning>
+
+Quem paga a taxa é definido na API Key. Não envie `fee_payer` para alterar essa preferência.

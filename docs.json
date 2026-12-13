@@ -2,53 +2,134 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
   "version": 2,
-  "name": "Mintlify Starter Kit",
+  "name": "Amethys Developers",
+  "description": "Documentação oficial das APIs da Amethys: lojas, cobranças Pix, WebSocket e webhooks.",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#8B5CF6",
+    "light": "#A78BFA",
+    "dark": "#7C3AED"
   },
   "favicon": "/favicon.svg",
-  "navigation": {
-    "pages": [
-      {
-        "group": "Getting Started",
-        "pages": [
-          "index",
-          "quickstart"
-        ]
-      }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
-  },
   "logo": {
     "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
+    "dark": "/logo/dark.svg",
+    "href": "https://www.amethys.lat"
+  },
+  "appearance": {
+    "default": "system"
+  },
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "API da loja",
+        "groups": [
+          {
+            "group": "Comece aqui",
+            "pages": [
+              "index",
+              "quickstart",
+              "loja/autenticacao"
+            ]
+          },
+          {
+            "group": "Produtos",
+            "pages": [
+              "loja/produtos/listar-produtos",
+              "loja/produtos/criar-produto",
+              "loja/produtos/editar-produto",
+              "loja/produtos/excluir-produto"
+            ]
+          },
+          {
+            "group": "Cupons",
+            "pages": [
+              "loja/cupons/listar-cupons",
+              "loja/cupons/criar-cupom",
+              "loja/cupons/editar-cupom",
+              "loja/cupons/excluir-cupom"
+            ]
+          },
+          {
+            "group": "Estoque e opções",
+            "pages": [
+              "loja/estoque/listar-opcoes-de-estoque",
+              "loja/estoque/criar-opcao",
+              "loja/estoque/editar-opcao",
+              "loja/estoque/excluir-opcao",
+              "loja/estoque/adicionar-itens",
+              "loja/estoque/limpar-itens-disponiveis"
+            ]
+          },
+          {
+            "group": "Catálogos",
+            "pages": [
+              "loja/catalogos/listar-catalogos",
+              "loja/catalogos/criar-catalogo",
+              "loja/catalogos/editar-catalogo",
+              "loja/catalogos/excluir-catalogo"
+            ]
+          },
+          {
+            "group": "Eventos e boas práticas",
+            "pages": [
+              "loja/websocket",
+              "loja/webhooks",
+              "loja/erros-e-limites",
+              "loja/seguranca"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API da Carteira",
+        "groups": [
+          {
+            "group": "Comece aqui",
+            "pages": [
+              "wallet",
+              "carteira/taxas"
+            ]
+          },
+          {
+            "group": "Referência",
+            "pages": [
+              "carteira/criar-cobranca",
+              "carteira/listar-cobrancas",
+              "carteira/consultar-cobranca",
+              "carteira/consultar-saldo",
+              "carteira/consultar-eventos"
+            ]
+          }
+        ]
+      }
+    ]
   },
   "navbar": {
     "links": [
       {
-        "label": "Support",
-        "href": "mailto:support@mintlify.com"
+        "label": "Comunidade",
+        "href": "https://t.me/amethysbr"
       }
     ],
     "primary": {
       "type": "button",
-      "label": "Dashboard",
-      "href": "https://app.mintlify.com"
+      "label": "Acessar painel",
+      "href": "https://app.amethys.lat/dashboard"
+    }
+  },
+  "api": {
+    "playground": {
+      "display": "interactive",
+      "proxy": true
+    },
+    "examples": {
+      "languages": [
+        "curl",
+        "javascript",
+        "python"
+      ],
+      "defaults": "required",
+      "prefill": false
     }
   },
   "contextual": {
@@ -57,7 +138,6 @@
       "view",
       "chatgpt",
       "claude",
-      "perplexity",
       "mcp",
       "cursor",
       "vscode"
@@ -65,9 +145,26 @@
   },
   "footer": {
     "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
-    }
+      "telegram": "https://t.me/amethysbr"
+    },
+    "links": [
+      {
+        "heading": "Amethys",
+        "items": [
+          {
+            "label": "Plataforma",
+            "href": "https://www.amethys.lat"
+          },
+          {
+            "label": "Atualizações",
+            "href": "https://www.amethys.lat/blogs/updates"
+          },
+          {
+            "label": "Termos de uso",
+            "href": "https://www.amethys.lat/terms"
+          }
+        ]
+      }
+    ]
   }
 }

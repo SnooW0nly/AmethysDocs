@@ -1,0 +1,11 @@
+---
+title: "Limpar itens disponíveis"
+description: "Remove todos os itens ainda disponíveis daquela opção."
+openapi: "openapi/loja.json DELETE /products/{productId}/stock/{campoId}/items"
+---
+
+Permissão necessária: `stock:edit`.
+
+<Warning>Esta operação remove dados. Confira os identificadores antes de executar.</Warning>
+
+Ação destrutiva. Itens já entregues permanecem registrados conforme as regras da plataforma.
