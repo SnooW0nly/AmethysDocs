@@ -19,85 +19,90 @@
     "default": "system"
   },
   "navigation": {
-    "tabs": [
+    "languages": [
       {
-        "tab": "API da loja",
-        "groups": [
+        "language": "pt-BR",
+        "tabs": [
           {
-            "group": "Comece aqui",
-            "pages": [
-              "index",
-              "quickstart",
-              "loja/autenticacao"
+            "tab": "API da loja",
+            "groups": [
+              {
+                "group": "Comece aqui",
+                "pages": [
+                  "index",
+                  "quickstart",
+                  "loja/autenticacao"
+                ]
+              },
+              {
+                "group": "Produtos",
+                "pages": [
+                  "loja/produtos/listar-produtos",
+                  "loja/produtos/criar-produto",
+                  "loja/produtos/editar-produto",
+                  "loja/produtos/excluir-produto"
+                ]
+              },
+              {
+                "group": "Cupons",
+                "pages": [
+                  "loja/cupons/listar-cupons",
+                  "loja/cupons/criar-cupom",
+                  "loja/cupons/editar-cupom",
+                  "loja/cupons/excluir-cupom"
+                ]
+              },
+              {
+                "group": "Estoque e opções",
+                "pages": [
+                  "loja/estoque/listar-opcoes-de-estoque",
+                  "loja/estoque/criar-opcao",
+                  "loja/estoque/editar-opcao",
+                  "loja/estoque/excluir-opcao",
+                  "loja/estoque/adicionar-itens",
+                  "loja/estoque/limpar-itens-disponiveis"
+                ]
+              },
+              {
+                "group": "Catálogos",
+                "pages": [
+                  "loja/catalogos/listar-catalogos",
+                  "loja/catalogos/criar-catalogo",
+                  "loja/catalogos/editar-catalogo",
+                  "loja/catalogos/excluir-catalogo"
+                ]
+              },
+              {
+                "group": "Eventos e boas práticas",
+                "pages": [
+                  "loja/websocket",
+                  "loja/webhooks",
+                  "loja/erros-e-limites",
+                  "loja/seguranca"
+                ]
+              }
             ]
           },
           {
-            "group": "Produtos",
-            "pages": [
-              "loja/produtos/listar-produtos",
-              "loja/produtos/criar-produto",
-              "loja/produtos/editar-produto",
-              "loja/produtos/excluir-produto"
-            ]
-          },
-          {
-            "group": "Cupons",
-            "pages": [
-              "loja/cupons/listar-cupons",
-              "loja/cupons/criar-cupom",
-              "loja/cupons/editar-cupom",
-              "loja/cupons/excluir-cupom"
-            ]
-          },
-          {
-            "group": "Estoque e opções",
-            "pages": [
-              "loja/estoque/listar-opcoes-de-estoque",
-              "loja/estoque/criar-opcao",
-              "loja/estoque/editar-opcao",
-              "loja/estoque/excluir-opcao",
-              "loja/estoque/adicionar-itens",
-              "loja/estoque/limpar-itens-disponiveis"
-            ]
-          },
-          {
-            "group": "Catálogos",
-            "pages": [
-              "loja/catalogos/listar-catalogos",
-              "loja/catalogos/criar-catalogo",
-              "loja/catalogos/editar-catalogo",
-              "loja/catalogos/excluir-catalogo"
-            ]
-          },
-          {
-            "group": "Eventos e boas práticas",
-            "pages": [
-              "loja/websocket",
-              "loja/webhooks",
-              "loja/erros-e-limites",
-              "loja/seguranca"
-            ]
-          }
-        ]
-      },
-      {
-        "tab": "API da Carteira",
-        "groups": [
-          {
-            "group": "Comece aqui",
-            "pages": [
-              "wallet",
-              "carteira/taxas"
-            ]
-          },
-          {
-            "group": "Referência",
-            "pages": [
-              "carteira/criar-cobranca",
-              "carteira/listar-cobrancas",
-              "carteira/consultar-cobranca",
-              "carteira/consultar-saldo",
-              "carteira/consultar-eventos"
+            "tab": "API da Carteira",
+            "groups": [
+              {
+                "group": "Comece aqui",
+                "pages": [
+                  "wallet",
+                  "carteira/taxas"
+                ]
+              },
+              {
+                "group": "Referência",
+                "pages": [
+                  "carteira/criar-cobranca",
+                  "carteira/listar-cobrancas",
+                  "carteira/consultar-cobranca",
+                  "carteira/consultar-saldo",
+                  "carteira/consultar-eventos"
+                ]
+              }
             ]
           }
         ]
@@ -166,5 +171,8 @@
         ]
       }
     ]
+  },
+  "search": {
+    "prompt": "Buscar na documentação..."
   }
 }
