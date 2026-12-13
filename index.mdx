@@ -1,39 +1,56 @@
 ---
-title: "Documentação Amethys"
-description: "Integre produtos, estoque, catálogos e cobranças Pix ao seu sistema."
+title: "Construa com a Amethys."
+description: "Da primeira requisição à próxima venda. Integre sua loja, automatize sua operação e receba com Pix."
+hideFooterPagination: true
+sidebarTitle: "Visão geral"
 ---
 
-Conecte sua aplicação à Amethys. Escolha a API conforme o que você precisa fazer.
+<div className="amethys-home">
 
-<Columns cols={2}>
-<Card title="API da loja" icon="store" href="/quickstart">Gerencie produtos, cupons, opções de estoque e catálogos com uma chave da loja.</Card>
-<Card title="API da Carteira" icon="wallet" href="/wallet">Crie cobranças Pix, consulte pagamentos e acompanhe os recebimentos.</Card>
-</Columns>
+<div className="amethys-intro-actions">
+  <a className="amethys-primary-link" href="/quickstart">Começar a integrar <Icon icon="arrow-right" size={16} /></a>
+  <a className="amethys-text-link" href="/loja/produtos/listar-produtos">Explorar a API <Icon icon="arrow-up-right" size={14} /></a>
+</div>
 
-<h2 id="autenticacao">Autenticação</h2>
+<div className="amethys-request">
+  <div className="amethys-request-heading"><span className="amethys-live-dot" /><span>Sua primeira conexão</span><span className="amethys-request-language">cURL</span></div>
 
-As duas APIs usam o cabeçalho `X-Api-Key`, com chaves diferentes. Use `amk_` para a loja e `wlk_` para a Carteira. Guarde suas chaves no servidor.
+```bash
+curl https://api.amethys.lat/api/v1/dashboard/store/integrations/public/products \
+  -H "X-Api-Key: amk_SUA_CHAVE"
+```
 
-[Configure a chave da loja](/loja/autenticacao) ou [comece pela Carteira](/wallet#autenticacao).
+  <div className="amethys-request-caption">Uma chave da sua loja. Seus produtos ao alcance do seu código.</div>
+</div>
 
-<h2 id="referencia">Referência da API</h2>
+<div className="amethys-section-heading"><span>ESCOLHA SUA INTEGRAÇÃO</span><span>01 / 02</span></div>
 
-Consulte as [operações da loja](/loja/produtos/listar-produtos) e as [operações da Carteira](/carteira/criar-cobranca).
+<div className="amethys-api-grid">
+  <a className="amethys-api-card" href="/quickstart">
+    <div className="amethys-card-top"><Icon icon="store" size={24} /><span>01</span></div>
+    <div className="amethys-card-title" role="heading" aria-level={2}><span>Uma loja.</span><span>Todas as possibilidades.</span></div>
+    <p>Produtos, cupons, estoque e catálogos. Conecte as ferramentas que fazem parte da sua operação.</p>
+    <div className="amethys-card-footer"><span>API da loja</span><Icon icon="arrow-up-right" size={18} /></div>
+  </a>
+  <a className="amethys-api-card" href="/wallet">
+    <div className="amethys-card-top"><Icon icon="wallet" size={24} /><span>02</span></div>
+    <div className="amethys-card-title" role="heading" aria-level={2}><span>Do seu código</span><span>ao pagamento.</span></div>
+    <p>Crie cobranças Pix e acompanhe cada confirmação para liberar o pedido na hora certa.</p>
+    <div className="amethys-card-footer"><span>API da Carteira</span><Icon icon="arrow-up-right" size={18} /></div>
+  </a>
+</div>
 
-<h2 id="websocket">WebSocket</h2>
+<div className="amethys-section-heading"><span>ENCONTRE O QUE PRECISA</span><span>GUIAS & REFERÊNCIA</span></div>
 
-Receba eventos em tempo real pela [API da loja](/loja/websocket) ou pela [API da Carteira](/wallet#websocket).
+<div className="amethys-guide-list">
+  <a id="autenticacao" href="/loja/autenticacao"><Icon icon="key" size={18} /><div><strong>Autenticação</strong><span>Crie sua chave e escolha as permissões.</span></div><Icon icon="arrow-up-right" size={16} /></a>
+  <a id="referencia" href="/loja/produtos/listar-produtos"><Icon icon="code" size={18} /><div><strong>Referência da API</strong><span>Rotas, parâmetros e exemplos de requisição.</span></div><Icon icon="arrow-up-right" size={16} /></a>
+  <a id="websocket" href="/loja/websocket"><Icon icon="bolt" size={18} /><div><strong>Eventos em tempo real</strong><span>Receba as mudanças da sua loja por WebSocket.</span></div><Icon icon="arrow-up-right" size={16} /></a>
+  <a id="webhooks" href="/loja/webhooks"><Icon icon="webhook" size={18} /><div><strong>Webhooks</strong><span>Receba eventos e valide cada entrega.</span></div><Icon icon="arrow-up-right" size={16} /></a>
+  <a id="limites" href="/loja/erros-e-limites"><Icon icon="gauge" size={18} /><div><strong>Erros e limites</strong><span>Entenda as respostas e saiba quando tentar de novo.</span></div><Icon icon="arrow-up-right" size={16} /></a>
+  <a id="seguranca" href="/loja/seguranca"><Icon icon="shield-halved" size={18} /><div><strong>Segurança</strong><span>Proteja suas chaves e evite ações duplicadas.</span></div><Icon icon="arrow-up-right" size={16} /></a>
+</div>
 
-<h2 id="webhooks">Webhooks</h2>
+<div className="amethys-help"><span>Vamos construir juntos?</span><a href="https://t.me/amethysbr">Encontre a comunidade</a></div>
 
-Receba notificações HTTP e confira a assinatura antes de processá-las. A assinatura da [loja](/loja/webhooks) e a da [Carteira](/wallet#webhooks) têm formatos diferentes.
-
-<h2 id="limites">Erros e limites</h2>
-
-Trate erros e respeite os limites de cada chave. Consulte os [limites da loja](/loja/erros-e-limites) e os [limites da Carteira](/wallet#erros).
-
-<h2 id="seguranca">Segurança</h2>
-
-Use permissões mínimas, proteja suas credenciais e processe cada evento uma única vez. Veja o [guia de segurança](/loja/seguranca).
-
-Precisa de ajuda? Acesse a [comunidade Amethys](https://t.me/amethysbr).
+</div>

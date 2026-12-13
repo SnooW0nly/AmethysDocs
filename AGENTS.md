@@ -9,3 +9,7 @@ Site Mintlify público das APIs da Amethys. Conteúdo em PT-BR, títulos em sent
 - Não inclua segredos ou dados pessoais reais.
 - Antes de editar, execute `mint instructions` e leia apenas os tópicos necessários. Se a CLI não estiver instalada, use `npx mint@latest instructions`.
 - Valide com `mint validate`, `mint broken-links` e `node --test tests/*.test.mjs`. Confirme mudanças no site após publicar.
+
+## Direção visual
+
+A documentação abre em modo escuro e usa o fundo Amethys, Inter, roxo nos destaques e separações discretas. A abertura está em `index.mdx` e os estilos em `style.css`, carregado automaticamente pelo Mintlify. Preserve o modo claro e os anchors antigos. No tema v2 atual, personalize com os atributos `data-layout-item` e `data-component-item` confirmados na prévia; os IDs do tema anterior não estão presentes. Evite títulos MDX dentro de links de cards: eles geram links de âncora aninhados.
