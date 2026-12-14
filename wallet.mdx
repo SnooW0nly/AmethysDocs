@@ -5,7 +5,7 @@ description: "Crie cobranças Pix e acompanhe pagamentos, taxas, WebSocket e web
 
 A API da Carteira permite criar cobranças **Pix**, consultar o saldo e acompanhar pagamentos. Use uma chave `wlk_`, separada da chave da loja.
 
-[Gerenciar API Keys](https://app.amethys.lat/dashboard/wallet/api)
+[Gerenciar API Keys](https://app.amethys.app/dashboard/wallet/api)
 
 
 <span id="taxas" />
@@ -18,10 +18,10 @@ Consulte as [taxas, limites e saques](/carteira/taxas).
 
 ## 1. Prepare sua integração
 
-- Crie uma chave em [API Carteira](https://app.amethys.lat/dashboard/wallet/api), escolha quem paga a taxa e confirme a verificação em duas etapas.
+- Crie uma chave em [API Carteira](https://app.amethys.app/dashboard/wallet/api), escolha quem paga a taxa e confirme a verificação em duas etapas.
 - Guarde a chave `wlk_…` no servidor. Ela aparece completa uma única vez. Envie-a no cabeçalho `X-Api-Key`.
 
-**Endereço base:** `https://api.amethys.lat/api/v1/wallet/v1`. Os caminhos desta página, como `/payments`, são relativos a esse endereço.
+**Endereço base:** `https://api.amethys.app/api/v1/wallet/v1`. Os caminhos desta página, como `/payments`, são relativos a esse endereço.
 
 Os recebimentos ficam disponíveis no saldo da Carteira Amethys.
 
@@ -45,7 +45,7 @@ Use `POST /payments`. Os valores são **inteiros em centavos de real**: `2000` s
 Exemplo de Pix de R$ 20,00. Substitua a chave, o documento e os dados do pagador antes de executar:
 
 ```bash
-curl -X POST https://api.amethys.lat/api/v1/wallet/v1/payments \
+curl -X POST https://api.amethys.app/api/v1/wallet/v1/payments \
   -H 'X-Api-Key: wlk_SUA_CHAVE' \
   -H 'Idempotency-Key: pedido_12345678' \
   -H 'Content-Type: application/json' \
@@ -106,10 +106,10 @@ Você pode consultar periodicamente, receber por WebSocket ou configurar webhook
 Para um pedido, consulte `GET /payments/:id`. Para recuperar vários eventos, use `GET /events?after=EVENT_ID`. Sem `after`, a consulta começa nos eventos mais antigos da chave.
 
 ```bash
-curl https://api.amethys.lat/api/v1/wallet/v1/payments/ID_DA_COBRANCA \
+curl https://api.amethys.app/api/v1/wallet/v1/payments/ID_DA_COBRANCA \
   -H 'X-Api-Key: wlk_SUA_CHAVE'
 
-curl 'https://api.amethys.lat/api/v1/wallet/v1/events?after=ULTIMO_EVENT_ID' \
+curl 'https://api.amethys.app/api/v1/wallet/v1/events?after=ULTIMO_EVENT_ID' \
   -H 'X-Api-Key: wlk_SUA_CHAVE'
 ```
 
@@ -126,7 +126,7 @@ Conecte seu servidor ao endereço abaixo com `X-Api-Key`. As mensagens usam `eve
 ```javascript
 import WebSocket from 'ws'
 
-const ws = new WebSocket('wss://api.amethys.lat/api/v1/wallet/v1/ws', {
+const ws = new WebSocket('wss://api.amethys.app/api/v1/wallet/v1/ws', {
   headers: { 'X-Api-Key': process.env.WALLET_API_KEY }
 })
 ws.on('message', raw => {

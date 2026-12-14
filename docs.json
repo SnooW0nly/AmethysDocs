@@ -138,7 +138,7 @@
     "primary": {
       "type": "button",
       "label": "Acessar painel",
-      "href": "https://app.amethys.lat/dashboard"
+      "href": "https://app.amethys.app/dashboard"
     }
   },
   "api": {
@@ -177,15 +177,15 @@
         "items": [
           {
             "label": "Plataforma",
-            "href": "https://www.amethys.lat"
+            "href": "https://www.amethys.app"
           },
           {
             "label": "Atualizações",
-            "href": "https://www.amethys.lat/blogs/updates"
+            "href": "https://www.amethys.app/blogs/updates"
           },
           {
             "label": "Termos de uso",
-            "href": "https://www.amethys.lat/terms"
+            "href": "https://www.amethys.app/terms"
           }
         ]
       }

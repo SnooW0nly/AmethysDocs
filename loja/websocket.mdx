@@ -6,7 +6,7 @@ description: "Acompanhe alterações da loja em tempo real com a permissão even
 Conecte seu servidor com uma chave `amk_` que tenha `events:read`. Envie `X-Api-Key` no cabeçalho.
 
 ```text
-wss://api.amethys.lat/api/v1/dashboard/store/integrations/ws
+wss://api.amethys.app/api/v1/dashboard/store/integrations/ws
 ```
 
 ## Conectar e confirmar eventos
@@ -17,7 +17,7 @@ O exemplo usa o pacote `ws` no Node.js. Implemente o processamento e o registro 
 import WebSocket from "ws";
 
 const socket = new WebSocket(
-  "wss://api.amethys.lat/api/v1/dashboard/store/integrations/ws",
+  "wss://api.amethys.app/api/v1/dashboard/store/integrations/ws",
   { headers: { "X-Api-Key": process.env.AMETHYS_API_KEY } }
 );
 

@@ -6,7 +6,7 @@
   },
   "servers": [
     {
-      "url": "https://api.amethys.lat/api/v1/dashboard/store/integrations/public"
+      "url": "https://api.amethys.app/api/v1/dashboard/store/integrations/public"
     }
   ],
   "security": [
